@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNN vs Transformer Inductive Bias</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .architecture {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .architecture.transformer {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .architecture::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+        }
+        
+        .architecture:hover::before {
+            right: -30%;
+        }
+        
+        .architecture h2 {
+            margin-top: 0;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .bias-item {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid rgba(255,255,255,0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .bias-item:hover {
+            transform: translateX(10px);
+        }
+        
+        .bias-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .visual-demo {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        
+        .pixel {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pixel:hover {
+            transform: scale(1.2);
+            z-index: 10;
+            position: relative;
+        }
+        
+        .cnn-demo .pixel {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+        
+        .transformer-demo .pixel {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+        }
+        
+        .center-pixel {
+            background: linear-gradient(45deg, #ffeaa7, #fdcb6e) !important;
+            border: 3px solid #e17055;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .attention-line {
+            position: absolute;
+            height: 2px;
+            background: rgba(255,255,255,0.8);
+            transform-origin: left center;
+            animation: drawLine 3s infinite;
+        }
+        
+        @keyframes drawLine {
+            0% { width: 0; opacity: 0; }
+            50% { width: 100%; opacity: 1; }
+            100% { width: 0; opacity: 0; }
+        }
+        
+        .solution {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .solution h3 {
+            color: #2d3436;
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        
+        .mrcb-feature {
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #00b894;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .demo-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .pixel {
+                width: 30px;
+                height: 30px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CNN vs. Transformer: Inductive Bias in Vision</h1>
+        
+        <div class="comparison">
+            <div class="architecture cnn">
+                <h2>🔲 CNNs: Strong Inductive Bias</h2>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🎯 Locality</div>
+                    <div>Assumes nearby pixels are more related</div>
+                </div>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🔄 Translation Equivariance</div>
+                    <div>Same pattern detected anywhere in image</div>
+                </div>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🏗️ Hierarchical Features</div>
+                    <div>Edges → Textures → Objects</div>
+                </div>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🔗 Parameter Sharing</div>
+                    <div>Same filters across entire image</div>
+                </div>
+            </div>
+            
+            <div class="architecture transformer">
+                <h2>🌐 Transformers: Minimal Inductive Bias</h2>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🌍 Global Attention</div>
+                    <div>Every patch attends to every other patch</div>
+                </div>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🔀 No Spatial Assumptions</div>
+                    <div>Must learn spatial relationships from data</div>
+                </div>
+                
+                <div class="bias-item">
+                    <div class="bias-title">📊 Permutation Invariance</div>
+                    <div>Originally treats patches like words</div>
+                </div>
+                
+                <div class="bias-item">
+                    <div class="bias-title">🎓 Data-Driven Learning</div>
+                    <div>Learns structure from large datasets</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visual-demo">
+            <h3>Visual Comparison: How Each Architecture Processes an Image</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px;">
+                <div class="cnn-demo">
+                    <h4>CNN: Local Receptive Fields</h4>
+                    <div class="demo-grid" id="cnnGrid">
+                        <!-- Grid will be populated by JavaScript -->
+                    </div>
+                    <p><strong>Focus:</strong> Center pixel primarily attends to immediate neighbors</p>
+                </div>
+                
+                <div class="transformer-demo">
+                    <h4>Transformer: Global Attention</h4>
+                    <div class="demo-grid" id="transformerGrid">
+                        <!-- Grid will be populated by JavaScript -->
+                    </div>
+                    <p><strong>Focus:</strong> Center pixel can attend to any pixel with equal probability</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="solution">
+            <h3>💡 Solution: Multi-Residual Convolution Block (MRCB)</h3>
+            <p>The paper addresses Transformer's lack of inductive bias by adding an input alignment module with MRCB:</p>
+            
+            <div class="mrcb-feature">
+                <strong>🔍 Local Feature Extraction:</strong> Adds convolution operations to capture local spatial patterns
+            </div>
+            
+            <div class="mrcb-feature">
+                <strong>🏗️ Hierarchical Processing:</strong> Stacked residual blocks build feature hierarchy
+            </div>
+            
+            <div class="mrcb-feature">
+                <strong>⚖️ Best of Both Worlds:</strong> Combines CNN's spatial bias with Transformer's global modeling
+            </div>
+            
+            <div class="mrcb-feature">
+                <strong>🎯 Domain Adaptation:</strong> Helps bridge the gap between different spectral domains in remote sensing
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Create grid visualizations
+        function createGrid(containerId, className) {
+            const container = document.getElementById(containerId);
+            for (let i = 0; i < 64; i++) {
+                const pixel = document.createElement('div');
+                pixel.className = `pixel ${className}`;
+                pixel.textContent = i + 1;
+                
+                // Mark center pixels
+                if (i === 27 || i === 28 || i === 35 || i === 36) {
+                    pixel.classList.add('center-pixel');
+                }
+                
+                container.appendChild(pixel);
+            }
+        }
+        
+        createGrid('cnnGrid', 'cnn-pixel');
+        createGrid('transformerGrid', 'transformer-pixel');
+        
+        // Add hover effects for demonstration
+        document.querySelectorAll('.pixel').forEach(pixel => {
+            pixel.addEventListener('mouseenter', function() {
+                if (this.classList.contains('center-pixel')) {
+                    // Highlight attention patterns
+                    const allPixels = this.parentElement.querySelectorAll('.pixel');
+                    const isTransformer = this.parentElement.id === 'transformerGrid';
+                    
+                    allPixels.forEach((p, index) => {
+                        if (isTransformer) {
+                            // Global attention - all pixels
+                            p.style.opacity = '0.7';
+                            p.style.border = '2px solid #ffeaa7';
+                        } else {
+                            // Local attention - only neighbors
+                            const centerIndex = Array.from(allPixels).indexOf(this);
+                            const distance = Math.abs(Math.floor(index / 8) - Math.floor(centerIndex / 8)) + 
+                                           Math.abs(index % 8 - centerIndex % 8);
+                            if (distance <= 2) {
+                                p.style.opacity = '0.7';
+                                p.style.border = '2px solid #ff6b6b';
+                            }
+                        }
+                    });
+                }
+            });
+            
+            pixel.addEventListener('mouseleave', function() {
+                const allPixels = this.parentElement.querySelectorAll('.pixel');
+                allPixels.forEach(p => {
+                    p.style.opacity = '1';
+                    p.style.border = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

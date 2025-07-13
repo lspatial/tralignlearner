@@ -1,0 +1,142 @@
+
+Input-Aligned Visual Transformer Fine-Tuning Library
+
+Lianfa Li
+
+This repository provides a codebase implementing the methods described in the paper titled
+"Input-Aligned Fine-Tuning of Visual Transformers to Improve Semantic Segmentation in Remote Sensing".
+The library includes components for customizing pretrained visual transformers and baseline CNNs,
+ training workflows, and systematic hyperparameter optimization.
+
+1. Contributions
+
+1.1 Input Alignment Module:
+A flexible input-aligned module (implemented in ResidualConvProjection) adapts pretrained visual
+transformers like Swin UNet, Double Swin T, and SegFormers.
+Key Features:
+  - Series of residual convolutional blocks with shortcuts.
+  - Supports gradient stabilization to prevent vanishing or explosion.
+  - Fully configurable number of residual blocks for varying complexities.
+
+1.2 Adaptors for Pretrained Transformers:
+Input alignment adaptors are defined for Swin UNet, Double Swin T, and SegFormer
+(pre_swinunet, pre_doubleswint, pre_segformer).
+Four input alignment modes:
+  - Bypass (vanilla)
+  - 2D Convolution
+  - Linear Projection
+  - Multi-Residual Convolution Projection
+Includes a shortcut mechanism (torch.sum) for gradient flow enhancement.
+Provides different optimization strategies (e.g., aligning specific modules or fine-tuning the
+    full model).
+
+1.3 Training Modules:
+Individual training flows for transformers and baseline CNNs.
+Includes argparse-based configuration for hyperparameters and custom testing setups.
+
+1.4 Hyperparameter Optimization:
+Automatic testing via shell scripts for systematic hyperparameter exploration.
+Gradual refinement of values (e.g., learning rates, number of residual blocks, clip values) to
+identify optimal configurations efficiently.
+
+2. Library Overview
+
+2.1 Data Sampling
+Splits images and labels into patches (224x224).
+Supports parallel execution.
+Implementation:
+  -Function: data.patchsampling.parpatchSampling.
+  -Script: maindatasampling.py.
+Usage:
+   python maindatasampling.py
+
+2.2 Input Alignment Module
+Class: ResidualConvProjection in the package, model.projection_mconvres.py.
+Adapts input feature maps to match pretrained transformers.
+
+2.3 Adaptors for Pretrained Transformers
+Classes:
+  - pre_swinunet.preSwinUnet
+  - pre_doubleswint.preDoubleTSwinT
+  - pre_segformer.preSegFormer
+
+2.4. Training Modules for Input-Aligned Transformers
+Scripts:
+  - swinunet_train.py
+  - doubleformer_train.py
+  - segformer_train.py
+  - Shared utilities: trainer.py
+
+ Example Training Command (Stage One):
+    python swinunet_train.py --target_land industry --batch_size 24 --gpu 0 \
+        --pretrained_base_file swin_tiny_patch4_window7_224.pth --input_align_way mconvres \
+        --optimizer sgd --learn_para inalign_decoder --base_lr 0.01 \
+        --output_root ./test_swinunet_res --max_epochs 180 --clip_value 0.01 \
+        --duty_flag swinunet_stageone_test
+
+    The above command initiates the first-stage training for the industry land-use class using Swin Unet:
+        Pretrained Base Swin Unet: swin_tiny_patch4_window7_224.pth.
+        Input Alignment Method: Multi-residual convolution (mconvres).
+        Optimization Strategy: Parameters of the input alignment and decoder layers will be optimized.
+        Optimizer: Stochastic Gradient Descent (SGD).
+        Hyperparameters:
+          - Initial learning rate: 0.01.
+          - Gradient clipping value: 0.01.
+          - Training epochs: 180.
+        Output Directory: Results will be saved in ./test_swinunet_res/swinunet_stageone_test.
+
+ Example Training Command (Stage Two):
+    python swinunet_train.py --target_land industry --batch_size 24 --gpu 0 \
+        --pretrained_file ./model/model_statedict_best.tor --optimizer sgd \
+        --learn_para all --base_lr 0.01 --output_root ./test_swinunet_final \
+        --max_epochs 180 --clip_value 0.01 --duty_flag swinunet_stagetwo_test
+    The above command performs second-stage training for Swin Unet, where the model trained in the
+    first stage is further fine-tuned:
+        Pretrained Model: Uses the best model from the first stage (./model/model_statedict_best.tor).
+        Optimization Strategy: All model parameters, including the input alignment module, decoder,
+                        and transformer, will be fine-tuned.
+        Optimizer: Stochastic Gradient Descent (SGD).
+        Hyperparameters:
+          - Initial learning rate: 0.01.
+          - Gradient clipping value: 0.01.
+          - Training epochs: 180.
+        Output Directory: Results will be saved in ./test_swinunet_final/swinunet_stagetwo_test
+
+2. 5. Training Modules for Baseline CNNs
+Scripts:
+  - unet_train.py
+  - deeplab3plus_train.py
+
+2.6. Shell Script for Systematic Testing
+Script: main2modeltrain.sh
+Automates hyperparameter optimization and multi-stage fine-tuning.
+Depending on the configuration of other hyperparameters, such as the optimizer, the number of
+residual convolution layers, and their channel sizes etc., the command can generate multiple results for
+ comparative analysis.
+
+  Example Shell Command for the baseline UNet:
+
+    ./main2modeltrain.sh --gpu 0 --model unet --luclass industry --basic_lr 0.005 --max_epoch 200
+
+  Example Shell Command for Swin UNet (Two-Stage Training):
+
+    ./main2modeltrain.sh --gpu 0 --model swinunet --luclass industry \
+        --input_align_way mconvres --learn_para inalign_decoder --clip_value 0.01 \
+        --basic_lr 0.01 --max_epoch 200
+
+The shell script enables systematic hyperparameter optimization by allowing users to define
+configurable ranges for critical model parameters. Researchers can automatically explore and compare
+ different combinations of optimizers (SGD vs. Adam), initial learning rates, gradient clipping values,
+ and residual convolution configurations etc. to identify the most effective settings for their
+ specific semantic segmentation task.
+
+For clarity and focus on the core functionality, certain auxiliary scripts for data processing,
+sampling splits, and result summarization etc. are not included in this library.
+
+Summary
+This library equips users with robust tools for:
+  - Efficient fine-tuning of visual transformers using input alignment.
+  - Comprehensive training workflows for transformer and baseline models.
+  - Automated hyperparameter optimization to achieve high-performance semantic segmentation in remote sensing.
+
+Contact: lspatial@gmail.com

@@ -1,0 +1,16 @@
+pytorch 
+sympy
+tensorboardX
+numpy 
+pandas 
+matplotlib
+scipy
+tqdm
+json 
+einops 
+timm 
+torchmetrics 
+Pillow 
+rasterio 
+albumentations
+cv2 

@@ -1,0 +1,24 @@
+{
+    "id": "34F25FCE",
+    "path": "/devf/tralignlearner/data/datamapping.py",
+    "project_path": "data/datamapping.py",
+    "type": "python",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1752435421019.0,
+    "source_on_save": false,
+    "relative_order": 7,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1733352290,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1733352290,
+    "read_only": false,
+    "read_only_alternatives": []
+}
