@@ -1,0 +1,26 @@
+{
+    "id": "E472FDC1",
+    "path": "/sdb/tralignlearner26up_submit/ReadMe.Rmd",
+    "project_path": "ReadMe.Rmd",
+    "type": "r_markdown",
+    "hash": "2747975190",
+    "contents": "",
+    "dirty": false,
+    "created": 1797450373769.0,
+    "source_on_save": true,
+    "relative_order": 1,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "58,7",
+        "scrollLine": "0"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1797450449,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1797450449,
+    "read_only": false,
+    "read_only_alternatives": []
+}
