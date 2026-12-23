@@ -100,7 +100,7 @@ def maintrain():
             raise ValueError("--pretrained_base_file is required: preDoubleTSwinT builds its "
                              "backbone in load_from().")
         model = preDoubleTSwinT(inchannel=args.pre_input_dim, num_classes=1,
-                                inalignway=input_align_way,
+                                inalignway=input_align_way,growth_factor=args.growth_factor,
                                 npreslayer=args.npreslayer, basechannel=args.basechannel_inres,
                                 oinchannel=origin_input_dim, linear2prb=linear_probing,
                                 kernel_size=args.kernel_size, shortcut=args.use_shortcut)

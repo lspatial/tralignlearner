@@ -138,7 +138,7 @@ def maintrain():
         model = torch.load(pretrained_file,map_location=device,weights_only=False)
     else:
         model = preSwinUnet(config, num_classes=args.num_classes, inalignway=input_align_way,\
-                      npreslayer=args.npreslayer,basechannel=args.basechannel_inres,\
+                      npreslayer=args.npreslayer,growth_factor=args.growth_factor,basechannel=args.basechannel_inres,\
                       oinchannel=origin_input_dim, linear2prb=linear_probing,\
                        kernel_size=args.kernel_size,shortcut=args.use_shortcut)
         model.to(device)

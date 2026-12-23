@@ -57,6 +57,8 @@ def build_parser(parser=None):
                         default=None, help='Pretrained base model file: default: no protrained')
     parser.add_argument('--input_align_way', type=str,
                         default=None, help='Add input alignment (conv2d:linear:mconvres:None; default: None)')
+    parser.add_argument('--growth_factor', type=int,
+                        default=2, help='MRCB growth factor; default: 1')     
     parser.add_argument('--npreslayer', type=int,
                         default=1, help='Set number of residual block layers in the mconvres inalignment; default: 1') 
     parser.add_argument('--basechannel_inres', type=int,
@@ -70,7 +72,7 @@ def build_parser(parser=None):
     parser.add_argument('--output_root', type=str,
                         default='/tmp', help='Root path fot the duty training')
     parser.add_argument('--duty_flag', type=str,
-                        default=None, help='Duty name as the key of the duty target sub_path')
+                        default='', help='Duty name as the key of the duty target sub_path')
     parser.add_argument('--origin_input_dim', type=int,
                         default=3, help='The number of channels of the original input image')
     parser.add_argument('--pre_input_dim', type=int,
